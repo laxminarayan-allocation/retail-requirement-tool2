@@ -91,6 +91,17 @@ export const getStorePresets   = () => unwrap(get('/api/distribution/store-prese
 export const saveStorePreset   = (name, stores) => unwrap(post('/api/distribution/store-presets', { name, stores }))
 export const deleteStorePreset = (name) => unwrap(del(`/api/distribution/store-presets/${encodeURIComponent(name)}`))
 
+// Aliases used by StoreMaster.jsx (from zip)
+export const getPresets       = () => get('/api/distribution/store-presets').then(r => r?.data ?? r ?? [])
+export const savePreset       = (name, payload) => post('/api/distribution/store-presets', { name, ...payload })
+export const deletePreset     = (name) => del(`/api/distribution/store-presets/${encodeURIComponent(name)}`)
+export const setDefaultPreset = (name) => put('/api/distribution/store-presets/default', { name })
+export const unsetDefault     = () => del('/api/distribution/store-presets/default')
+
+export const getStoreStatus   = () => unwrap(get('/api/distribution/store-master/status'))
+export const getStoreFields   = () => unwrap(get('/api/distribution/store-master/fields'))
+export const getFieldValues   = (field) => unwrap(get(`/api/distribution/store-master/field-values?field=${encodeURIComponent(field)}`))
+
 // ── Barcode preview ───────────────────────────────────────────────────────────
 export const getBarcodePreview = (params) => {
   const q = new URLSearchParams(params).toString()

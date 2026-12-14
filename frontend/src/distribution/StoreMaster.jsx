@@ -17,28 +17,38 @@ export default function StoreMaster() {
 
   useEffect(() => {
     getStoreStatus().then(d => setStatus(d)).catch(() => {})
-    getStoreFields().then(d => setFields(d?.fields || [])).catch(() => {})
+    getStoreFields().then(d => {
+      const raw = d?.fields || []
+      // Support both array of {key,label,values} and array of strings
+      const normalised = raw.map(f => typeof f === "string" ? { key: f, label: f, values: [] } : f)
+      setFields(normalised)
+      // Pre-populate fieldVals from values already returned
+      const vals = {}
+      normalised.forEach(f => { if (f.values?.length) vals[f.key] = f.values })
+      setFieldVals(vals)
+    }).catch(() => {})
     loadPresets()
   }, [])
 
   const loadPresets = () => {
     getPresets().then(d => {
-      const { __default__, ...rest } = d
+      const obj = Array.isArray(d) ? Object.fromEntries(d.map(p => [p.name, p])) : (d || {})
+      const { __default__, ...rest } = obj
       setDefault(__default__ || "")
       setPresets(rest)
     }).catch(() => {})
   }
 
-  const fetchFieldVals = async (f) => {
-    if (fieldVals[f]) return
-    const data = await getFieldValues(f).catch(() => ({ values: [] }))
-    setFieldVals(prev => ({ ...prev, [f]: data.values || [] }))
+  const fetchFieldVals = async (key) => {
+    if (fieldVals[key]?.length) return
+    const data = await getFieldValues(key).catch(() => ({ values: [] }))
+    setFieldVals(prev => ({ ...prev, [key]: data.values || [] }))
   }
 
-  const handleFieldOpen = async (f) => {
-    if (openField === f) { setOpenField(null); return }
-    await fetchFieldVals(f)
-    setOpenField(f)
+  const handleFieldOpen = async (key) => {
+    if (openField === key) { setOpenField(null); return }
+    await fetchFieldVals(key)
+    setOpenField(key)
   }
 
   const toggleVal = (field, val) => {
@@ -49,10 +59,10 @@ export default function StoreMaster() {
     })
   }
 
-  const selectAll = (field, all) => {
+  const selectAll = (key, all) => {
     setFilters(prev => ({
       ...prev,
-      [field]: all ? new Set(fieldVals[field] || []) : new Set(),
+      [key]: all ? new Set(fieldVals[key] || []) : new Set(),
     }))
   }
 
@@ -120,17 +130,20 @@ export default function StoreMaster() {
             )}
           </div>
 
-          {fields.map(f => {
-            const sel = filters[f]
+          {fields.length === 0 && (
+            <p className="text-xs text-[#6b7280]">Loading fields…</p>
+          )}
+          {fields.map(({ key, label }) => {
+            const sel = filters[key]
             const selCount = sel?.size || 0
-            const totalVals = fieldVals[f]?.length || 0
-            const isOpen = openField === f
+            const totalVals = fieldVals[key]?.length || 0
+            const isOpen = openField === key
 
             return (
-              <div key={f} className="border border-[#1e4d1e] rounded">
-                <button onClick={() => handleFieldOpen(f)}
+              <div key={key} className="border border-[#1e4d1e] rounded">
+                <button onClick={() => handleFieldOpen(key)}
                   className="w-full flex items-center justify-between px-3 py-2 text-xs hover:bg-[#061a06]">
-                  <span className="text-[#e2e8f0] font-medium">{f}</span>
+                  <span className="text-[#e2e8f0] font-medium">{label}</span>
                   <span className={`${selCount ? "text-[#22c55e]" : "text-[#6b7280]"}`}>
                     {selCount ? `${selCount}/${totalVals}` : "All"} {isOpen ? "▴" : "▾"}
                   </span>
@@ -139,17 +152,17 @@ export default function StoreMaster() {
                 {isOpen && (
                   <div className="border-t border-[#1e4d1e] px-3 py-2 space-y-1">
                     <div className="flex gap-2 mb-1">
-                      <button onClick={() => selectAll(f, true)}
+                      <button onClick={() => selectAll(key, true)}
                         className="text-[10px] text-[#22c55e] hover:underline">All</button>
-                      <button onClick={() => selectAll(f, false)}
+                      <button onClick={() => selectAll(key, false)}
                         className="text-[10px] text-[#6b7280] hover:underline">None</button>
                     </div>
                     <div className="max-h-36 overflow-y-auto space-y-0.5">
-                      {(fieldVals[f] || []).map(v => (
+                      {(fieldVals[key] || []).map(v => (
                         <label key={v} className="flex items-center gap-2 cursor-pointer">
                           <input type="checkbox"
                             checked={sel?.has(v) || false}
-                            onChange={() => toggleVal(f, v)}
+                            onChange={() => toggleVal(key, v)}
                             className="accent-[#22c55e]" />
                           <span className="text-xs text-[#e2e8f0]">{v}</span>
                         </label>

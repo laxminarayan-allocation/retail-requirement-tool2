@@ -98,9 +98,16 @@ export const deletePreset     = (name) => del(`/api/distribution/store-presets/$
 export const setDefaultPreset = (name) => put('/api/distribution/store-presets/default', { name })
 export const unsetDefault     = () => del('/api/distribution/store-presets/default')
 
-export const getStoreStatus   = () => unwrap(get('/api/distribution/store-master/status'))
-export const getStoreFields   = () => unwrap(get('/api/distribution/store-master/fields'))
-export const getFieldValues   = (field) => unwrap(get(`/api/distribution/store-master/field-values?field=${encodeURIComponent(field)}`))
+export const getStoreStatus   = () => get('/api/distribution/store-list').then(r => ({ rows: r?.data?.length ?? 0, refreshed: new Date().toLocaleTimeString() }))
+export const getStoreFields   = () => unwrap(get('/api/distribution/store-filter-meta')).then(d => {
+  // Convert {fields: {col: {label, values}}} → {fields: [{key, label, values}]}
+  const raw = d?.fields ?? d ?? {}
+  return { fields: Object.entries(raw).map(([key, v]) => ({ key, label: v.label ?? key, values: v.values ?? [] })) }
+})
+export const getFieldValues   = (field) => unwrap(get('/api/distribution/store-filter-meta')).then(d => {
+  const raw = d?.fields ?? d ?? {}
+  return { values: raw[field]?.values ?? [] }
+})
 
 // ── Barcode preview ───────────────────────────────────────────────────────────
 export const getBarcodePreview = (params) => {

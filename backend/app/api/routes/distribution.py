@@ -520,7 +520,7 @@ async def req_csv_status():
 
 # ── Constants ──────────────────────────────────────────────────────────────────
 _IM_OWNER = "REPORT"
-_IM_OBJ   = "V_ITEM_MASTER"
+_IM_OBJ   = "V_ITEM_MASTER_V2"
 
 _ITEM_MASTER_SQL = """
 SELECT DISTINCT
@@ -530,7 +530,7 @@ SELECT DISTINCT
     SZ_GRP,
     ATTRIBUTE1,
     CONCEPT_NEW
-FROM REPORT.V_ITEM_MASTER
+FROM REPORT.V_ITEM_MASTER_V2
 WHERE ICODE IS NOT NULL
 """
 

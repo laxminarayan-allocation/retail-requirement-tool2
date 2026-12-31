@@ -39,13 +39,13 @@ SOURCES: list[dict] = [
     {
         "key": "item_master",
         "label": "Item Master",
-        "table": "REPORT.V_ITEM_MASTER",
+        "table": "REPORT.V_ITEM_MASTER_V2",
         "schedule": "daily",
         "sql": """
             SELECT ICODE, DIVISION, SECTION, DEPARTMENT, DISPLAY_TYPE,
                    ARTICLE_NAME, DESC6_FILTER, MRP, SZ_GRP,
                    ATTRIBUTE1, COLOR, CONCEPT_NEW, DESC3, CAT1, SEASON
-            FROM REPORT.V_ITEM_MASTER
+            FROM REPORT.V_ITEM_MASTER_V2
             WHERE SUBSTR(SEASON,1,4) IN ('AW26','SS26')
               AND DIVISION IN ('KIDS','LADIES','MENS')
               AND ATTRIBUTE1 IN ('LT WINTER','PREWINTER')
@@ -64,7 +64,7 @@ SOURCES: list[dict] = [
               AND TRUNC(ENTRY_DATE,'DD') >= TRUNC(SYSDATE) - 365
               AND TRUNC(ENTRY_DATE,'DD') <= TRUNC(SYSDATE) - 1
               AND BARCODE IN (
-                  SELECT DISTINCT ICODE FROM REPORT.V_ITEM_MASTER
+                  SELECT DISTINCT ICODE FROM REPORT.V_ITEM_MASTER_V2
                   WHERE SUBSTR(SEASON,1,4) IN ('AW26','SS26')
                     AND DIVISION IN ('KIDS','LADIES','MENS')
                     AND ATTRIBUTE1 IN ('LT WINTER','PREWINTER')

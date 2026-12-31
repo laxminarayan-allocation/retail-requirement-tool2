@@ -35,7 +35,7 @@ router = APIRouter()
 # ── Oracle config (matches pipeline_config.py) ────────────────────────────────
 ORACLE_USER = "Report"
 ORACLE_PASS = "Report"
-ORACLE_DSN  = "10.0.0.15:1521/Ginesys"
+ORACLE_DSN  = "10.0.0.18:1521/GINMIS"
 
 # ── In-memory job store {job_id: list[dict]} ─────────────────────────────────
 _jobs: dict[str, list[dict]] = {}
@@ -162,7 +162,7 @@ _M1_STEPS = [
     {
         "key": "item_master",
         "name": "Fetch item_master",
-        "sql": "SELECT * FROM REPORT.V_ITEM_MASTER",
+        "sql": "SELECT * FROM REPORT.V_ITEM_MASTER_V2",
         "csv": "item_master.csv",
     },
     {
